@@ -1,0 +1,44 @@
+# Build outputs
+bin/
+obj/
+**/bin/
+**/obj/
+
+# VS / VS Code
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.code-workspace
+
+# Logs
+*.log
+logs/
+
+# Node / frontend
+frontend/node_modules/
+frontend/.npm/
+frontend/.pnpm-store/
+frontend/dist/
+frontend/build/
+
+# Environment / secrets
+*.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+secrets.json
+
+# Tools
+.vscode/
+.idea/
+
+# EF migrations design-time cache
+**/Migrations/*Designer.cs
+**/Migrations/*.resx
+
+# OS
+Thumbs.db
+.DS_Store
