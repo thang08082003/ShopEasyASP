@@ -54,9 +54,10 @@ export const removeCartItem = createAsyncThunk(
 
 export const applyCoupon = createAsyncThunk(
   'cart/applyCoupon',
-  async (code, { rejectWithValue }) => {
+  async (code, { rejectWithValue, getState }) => {
     try {
-      const response = await cartAPI.applyCoupon(code);
+      const { cart } = getState();
+      const response = await cartAPI.applyCoupon(code, cart.totalAmount || 0);
       return response.data?.data || response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data?.error || 'Invalid coupon code');
@@ -172,7 +173,17 @@ const cartSlice = createSlice({
       })
       .addCase(applyCoupon.fulfilled, (state, action) => {
         state.loading = false;
-        assignCartPayload(state, action.payload || {});
+        const payload = action.payload?.data || action.payload || {};
+        if (payload.items || payload.totalAmount !== undefined || payload.discountAmount !== undefined || payload.coupon) {
+          assignCartPayload(state, payload);
+        } else {
+          const discountAmount = typeof payload.discountAmount === 'number' ? payload.discountAmount : 0;
+          state.discountedAmount = typeof payload.cartTotalAfterDiscount === 'number'
+            ? payload.cartTotalAfterDiscount
+            : Math.max(0, state.totalAmount - discountAmount);
+          const code = payload.code || payload.couponCode;
+          state.coupon = code ? { code, discountAmount } : null;
+        }
       })
       .addCase(applyCoupon.rejected, (state, action) => {
         state.loading = false;

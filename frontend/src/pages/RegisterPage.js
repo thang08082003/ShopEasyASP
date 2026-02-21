@@ -91,8 +91,9 @@ const RegisterPage = () => {
     onSubmit: (values) => {
       if (activeStep === steps.length - 1) {
         // Submit the form
-        const { confirmPassword, ...userData } = values;
-        dispatch(register(userData));
+        const { email, password, name } = values;
+        const payload = { email, fullName: name, password };
+        dispatch(register(payload));
       } else {
         // Move to next step
         setActiveStep(activeStep + 1);

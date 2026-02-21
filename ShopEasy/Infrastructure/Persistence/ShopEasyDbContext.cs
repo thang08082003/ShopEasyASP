@@ -1,5 +1,7 @@
 using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Infrastructure.Persistence;
 
@@ -18,6 +20,7 @@ public class ShopEasyDbContext : DbContext
     public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<Coupon> Coupons => Set<Coupon>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -75,6 +78,39 @@ public class ShopEasyDbContext : DbContext
         modelBuilder.Entity<OrderItem>(builder =>
         {
             builder.Property(oi => oi.UnitPrice).HasPrecision(18, 2);
+        });
+
+        modelBuilder.Entity<Coupon>(builder =>
+        {
+            builder.Property(c => c.Code).IsRequired().HasMaxLength(50);
+            builder.HasIndex(c => c.Code).IsUnique();
+            builder.Property(c => c.DiscountAmount).HasPrecision(18, 2);
+            builder.Property(c => c.MinPurchase).HasPrecision(18, 2);
+            builder.Property(c => c.MaxDiscount).HasPrecision(18, 2);
+            builder.Property(c => c.DiscountType).HasConversion<string>();
+
+            var guidListConverter = new ValueConverter<List<Guid>, string>(
+                v => string.Join(',', v),
+                v => string.IsNullOrWhiteSpace(v)
+                    ? new List<Guid>()
+                    : v.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                        .Select(Guid.Parse)
+                        .ToList());
+
+            var guidListComparer = new ValueComparer<List<Guid>>(
+                (l1, l2) => (l1 ?? new List<Guid>()).SequenceEqual(l2 ?? new List<Guid>()),
+                l => (l ?? new List<Guid>()).Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())),
+                l => (l ?? new List<Guid>()).ToList());
+
+            builder.Property(c => c.AppliedCategoryIds)
+                .HasConversion(guidListConverter)
+                .HasColumnType("nvarchar(max)")
+                .Metadata.SetValueComparer(guidListComparer);
+
+            builder.Property(c => c.AppliedProductIds)
+                .HasConversion(guidListConverter)
+                .HasColumnType("nvarchar(max)")
+                .Metadata.SetValueComparer(guidListComparer);
         });
     }
 }

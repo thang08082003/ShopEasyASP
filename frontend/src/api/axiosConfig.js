@@ -3,7 +3,8 @@ import { store } from '../store';
 import { logout } from '../store/slices/authSlice';
 
 const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL || 'https://localhost:7285',
+  // Dùng http 5090 (launch profile http). Đặt REACT_APP_API_URL nếu bạn muốn cổng khác/https.
+  baseURL: process.env.REACT_APP_API_URL || 'http://localhost:5090',
   headers: {
     'Content-Type': 'application/json'
   },
